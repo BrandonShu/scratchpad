@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Mumble is a freeform canvas for notes, sketches, images, and ideas.">
+  <title>Mumble — Make space for ideas</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Mumble home"><span class="brand-mark">m</span><span>mumble</span></a>
+      <button class="pads-button" id="padsButton" aria-label="Open pads"><span>▤</span> All pads</button>
+      <button class="board-title" id="boardTitle" aria-label="Rename current pad">Untitled brainstorm <span>✎</span></button>
+      <div class="top-actions">
+        <div class="saved-state"><i></i><span>Saved</span></div>
+        <div class="avatars" aria-label="3 collaborators"><span>JR</span><span>AM</span><span>+1</span></div>
+        <button class="icon-btn" id="undoBtn" title="Undo" aria-label="Undo">↶</button>
+        <button class="icon-btn" id="redoBtn" title="Redo" aria-label="Redo">↷</button>
+        <button class="clear-btn" id="clearBtn" title="Clear this pad">Clear all</button>
+        <button class="share-btn" id="shareBtn"><span>↗</span> Share</button>
+      </div>
+    </header>
+
+    <main class="workspace" id="workspace">
+      <div class="canvas-stage" id="stage">
+        <canvas id="drawCanvas" aria-label="Drawing canvas"></canvas>
+        <div id="itemsLayer"></div>
+        <section class="welcome-card" id="welcomeCard">
+          <button class="welcome-close" aria-label="Dismiss">×</button>
+          <div class="spark">✦</div>
+          <p>YOUR SPACE TO THINK</p>
+          <h1>Start anywhere.<br><em>There are no boxes here.</em></h1>
+          <p class="welcome-copy">Double-click anywhere to type, grab the pen to sketch, or drop in an image. Everything stays right where you leave it.</p>
+          <div class="hint-row"><span><b>T</b> Double-click to type</span><span><b>✎</b> Draw freely</span><span><b>▧</b> Add an image</span></div>
+        </section>
+      </div>
+
+      <aside class="tool-dock" aria-label="Canvas tools">
+        <button class="tool active" data-tool="select" aria-label="Select and move" data-tip="Select"><span>↖</span></button>
+        <button class="tool" data-tool="text" aria-label="Add text" data-tip="Text"><span class="serif">T</span></button>
+        <button class="tool" id="penTool" data-tool="pen" aria-label="Draw with pen" data-tip="Pens"><span>✎</span></button>
+        <button class="tool" id="shapeTool" aria-label="Add shapes" data-tip="Shapes"><span>◇</span></button>
+        <button class="tool" id="imageTool" aria-label="Add image" data-tip="Image"><span>▧</span></button>
+        <div class="dock-rule"></div>
+        <label class="color-tool" data-tip="Ink color"><input type="color" id="colorPicker" value="#20201e"><span></span></label>
+      </aside>
+
+      <section class="tool-panel pen-panel" id="penPanel" aria-label="Pen options">
+        <div class="tool-panel-head"><div><small>DRAWING TOOL</small><strong>Choose a pen</strong></div><button class="panel-close" aria-label="Close pen options">×</button></div>
+        <div class="pen-types">
+          <button class="pen-choice active" data-pen="pen"><i class="pen-preview pen-ink"></i><span><strong>Pen</strong><small>Clean & precise</small></span></button>
+          <button class="pen-choice" data-pen="pencil"><i class="pen-preview pencil-ink"></i><span><strong>Pencil</strong><small>Soft sketch</small></span></button>
+          <button class="pen-choice" data-pen="marker"><i class="pen-preview marker-ink"></i><span><strong>Marker</strong><small>Bold strokes</small></span></button>
+          <button class="pen-choice" data-pen="highlighter"><i class="pen-preview highlight-ink"></i><span><strong>Highlighter</strong><small>Translucent</small></span></button>
+        </div>
+        <div class="size-control"><div><label for="penSize">Stroke size</label><output id="penSizeLabel">3 px</output></div><input id="penSize" type="range" min="1" max="24" value="3"><div class="size-scale"><i></i><i></i><i></i></div></div>
+      </section>
+
+      <section class="tool-panel shape-panel" id="shapePanel" aria-label="Shape options">
+        <div class="tool-panel-head"><div><small>SHAPE LIBRARY</small><strong>Drag onto your pad</strong></div><button class="panel-close" aria-label="Close shape options">×</button></div>
+        <p>Drag a shape onto the canvas, or click to place it in the center.</p>
+        <div class="shape-grid">
+          <button class="shape-choice" draggable="true" data-shape="circle"><i class="mini-shape circle"></i><span>Circle</span></button>
+          <button class="shape-choice" draggable="true" data-shape="square"><i class="mini-shape square"></i><span>Square</span></button>
+          <button class="shape-choice" draggable="true" data-shape="triangle"><i class="mini-shape triangle"></i><span>Triangle</span></button>
+          <button class="shape-choice" draggable="true" data-shape="diamond"><i class="mini-shape diamond"></i><span>Diamond</span></button>
+          <button class="shape-choice" draggable="true" data-shape="arrow"><i class="mini-shape arrow">→</i><span>Arrow</span></button>
+          <button class="shape-choice" draggable="true" data-shape="star"><i class="mini-shape star">★</i><span>Star</span></button>
+        </div>
+      </section>
+
+      <div class="zoom-controls"><button id="zoomOut" aria-label="Zoom out">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="Zoom in">+</button></div>
+      <div class="help-pill"><span>?</span> Double-click anywhere to add text</div>
+    </main>
+  </div>
+
+  <input id="imageInput" type="file" accept="image/*" hidden>
+
+  <div class="pads-backdrop" id="padsBackdrop"></div>
+  <aside class="pads-drawer" id="padsDrawer" aria-label="Your pads" aria-hidden="true">
+    <div class="pads-head">
+      <div><p>YOUR WORKSPACE</p><h2>All pads</h2></div>
+      <button id="closePads" aria-label="Close pads">×</button>
+    </div>
+    <button class="new-pad-btn" id="newPadBtn"><span>＋</span><span><strong>New pad</strong><small>Start with a blank canvas</small></span></button>
+    <div class="pads-list" id="padsList"></div>
+    <p class="pads-foot">Your pads save automatically on this device.</p>
+  </aside>
+
+  <div class="modal" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="modal-card">
+      <button class="modal-close" aria-label="Close">×</button>
+      <div class="modal-icon">↗</div>
+      <p class="kicker">BRING PEOPLE IN</p>
+      <h2 id="shareTitle">Share this brainstorm</h2>
+      <p>Anyone with the link can join you and build on the idea.</p>
+      <label>BOARD LINK</label>
+      <div class="link-row"><input id="shareLink" readonly><button id="copyLink">Copy link</button></div>
+      <button class="native-share" id="nativeShare">Share with another app</button>
+    </div>
+  </div>
+
+  <div class="modal" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionTitle">
+    <form class="modal-card action-card" id="actionForm">
+      <button type="button" class="action-close" aria-label="Close">×</button>
+      <p class="kicker" id="actionKicker">EDIT PAD</p>
+      <h2 id="actionTitle">Rename this pad</h2>
+      <p id="actionMessage">Give this space a name you’ll recognize.</p>
+      <label id="actionLabel" for="actionInput">PAD NAME</label>
+      <input class="action-input" id="actionInput" maxlength="60" autocomplete="off">
+      <div class="action-buttons"><button type="button" id="actionCancel">Cancel</button><button type="submit" id="actionConfirm">Rename pad</button></div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
